@@ -30,6 +30,11 @@ import com.holianska.recipeapp.data.profile.AppProfileRepository
 import com.holianska.recipeapp.domain.profile.ProfileRepository
 import com.holianska.recipeapp.domain.usecase.GetCurrentUserUseCase
 import com.holianska.recipeapp.ui.home.HomeViewModel
+import com.holianska.recipeapp.data.shifts.service.AppShiftsApiService
+import com.holianska.recipeapp.data.shifts.service.ShiftsApiService
+import com.holianska.recipeapp.data.shifts.AppShiftsRepository
+import com.holianska.recipeapp.domain.shifts.ShiftsRepository
+import com.holianska.recipeapp.domain.usecase.GetShiftsPageUseCase
 
 val appModule = module {
     // Налаштування й онбординг
@@ -44,6 +49,8 @@ val appModule = module {
     single { AuthorizedApiClient(get(), get(), get()) }
     single<ProfileApiService> { AppProfileApiService(get()) }
     single<AuthRepository> { AppAuthRepository(get(), get()) }
+    single<ShiftsApiService> { AppShiftsApiService(get()) }
+    single<ShiftsRepository> { AppShiftsRepository(get()) }
 
     // Use case
     factoryOf(::IsOnboardingCompletedUseCase)
@@ -54,6 +61,7 @@ val appModule = module {
     factoryOf(::IsAuthorizedUseCase)
     factoryOf(::LogoutUseCase)
     factoryOf(::GetCurrentUserUseCase)
+    factoryOf(::GetShiftsPageUseCase)
 
     // ViewModel
     viewModelOf(::MainViewModel)

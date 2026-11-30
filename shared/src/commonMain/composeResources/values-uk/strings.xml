@@ -36,4 +36,19 @@
     <string name="home_load_error">Не вдалося завантажити профіль.</string>
     <string name="home_retry">Спробувати ще раз</string>
 
+    <string name="shifts_refresh">Оновити</string>
+    <string name="shifts_retry">Повторити</string>
+    <string name="shifts_load_error">Не вдалося завантажити зміни.</string>
+    <string name="shifts_empty">Змін поки немає.</string>
+    <string name="shift_completed">Завершена</string>
+    <string name="shift_upcoming">Запланована</string>
+    <string name="shift_volunteer">Волонтер №%1$d</string>
+
+    <string name="home_subtitle">Оберіть зміну, щоб побачити деталі</string>
+    <string name="detail_select">Оберіть зміну зі списку, щоб побачити деталі</string>
+    <string name="detail_back">← Назад</string>
+    <string name="detail_number">Зміна №%1$d</string>
+    <string name="detail_volunteer">Волонтер</string>
+    <string name="detail_status">Статус</string>
+
 </resources>

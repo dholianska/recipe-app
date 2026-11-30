@@ -36,4 +36,19 @@
     <string name="home_load_error">Couldn’t load your profile.</string>
     <string name="home_retry">Try again</string>
 
+    <string name="shifts_refresh">Refresh</string>
+    <string name="shifts_retry">Retry</string>
+    <string name="shifts_load_error">Couldn’t load shifts.</string>
+    <string name="shifts_empty">No shifts yet.</string>
+    <string name="shift_completed">Completed</string>
+    <string name="shift_upcoming">Upcoming</string>
+    <string name="shift_volunteer">Volunteer #%1$d</string>
+
+    <string name="home_subtitle">Pick a shift to see the details</string>
+    <string name="detail_select">Select a shift from the list to see the details</string>
+    <string name="detail_back">← Back</string>
+    <string name="detail_number">Shift #%1$d</string>
+    <string name="detail_volunteer">Volunteer</string>
+    <string name="detail_status">Status</string>
+
 </resources>

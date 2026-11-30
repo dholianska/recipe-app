@@ -15,10 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 
-/**
- * Колонка, що центрує вміст по вертикалі, якщо він коротший за екран,
- * і прокручується, якщо довший.
- */
 @Composable
 fun CenteredScrollColumn(
     spacing: Dp,

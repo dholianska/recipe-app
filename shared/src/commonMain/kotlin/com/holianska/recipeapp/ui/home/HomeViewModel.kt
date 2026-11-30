@@ -13,11 +13,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import com.holianska.recipeapp.domain.shifts.Shift
+import com.holianska.recipeapp.domain.usecase.GetShiftsPageUseCase
+import com.holianska.recipeapp.ui.home.paging.ShiftsPagingSource
+import kotlinx.coroutines.flow.Flow
 
+private const val SHIFTS_PAGE_SIZE = 10
+private const val SHIFTS_INITIAL_LOAD_SIZE = 20
 class HomeViewModel(
     private val getCurrentUser: GetCurrentUserUseCase,
     private val logout: LogoutUseCase,
     private val setOnboardingCompleted: SetOnboardingCompletedUseCase,
+    private val getShiftsPage: GetShiftsPageUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -25,6 +36,15 @@ class HomeViewModel(
 
     private val _effects = Channel<HomeEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
+
+    val shifts: Flow<PagingData<Shift>> = Pager(
+        config = PagingConfig(
+            pageSize = SHIFTS_PAGE_SIZE,
+            initialLoadSize = SHIFTS_INITIAL_LOAD_SIZE,
+            enablePlaceholders = false,
+        ),
+        pagingSourceFactory = { ShiftsPagingSource(getShiftsPage) },
+    ).flow.cachedIn(viewModelScope)
 
     init {
         loadUser()

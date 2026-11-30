@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
 
-/** Клас розміру поточного вікна (ширина й висота в dp). */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun currentWindowSizeClass(): WindowSizeClass {
@@ -15,7 +14,6 @@ fun currentWindowSizeClass(): WindowSizeClass {
         .computeWindowSizeClass(size.width.value, size.height.value)
 }
 
-/** true, якщо ширина вікна не менша за 600 dp (класи Medium та Expanded). */
 @Composable
 fun isTwoPaneLayout(): Boolean =
     currentWindowSizeClass()

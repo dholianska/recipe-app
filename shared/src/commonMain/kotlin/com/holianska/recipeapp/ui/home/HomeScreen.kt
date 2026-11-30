@@ -2,25 +2,28 @@ package com.holianska.recipeapp.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.holianska.recipeapp.ui.common.isTwoPaneLayout
 import org.koin.compose.viewmodel.koinViewModel
-import recipeapp.shared.generated.resources.*
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeScreen(
     onNavigateToAuth: () -> Unit,
@@ -28,6 +31,15 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val shifts = viewModel.shifts.collectAsLazyPagingItems()
+
+    // Позиція прокручування живе тут, вище за панелі, тому не губиться,
+    // коли список ховається під час перегляду деталей
+    val listState = rememberLazyListState()
+
+    // Вибрана зміна: зберігаємо лише id, він переживає поворот екрана
+    var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val isTwoPane = isTwoPaneLayout()
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
@@ -38,44 +50,63 @@ fun HomeScreen(
         }
     }
 
-    HomeContent(state = state, onIntent = viewModel::onIntent)
-}
+    // Саму зміну шукаємо за id серед уже завантажених елементів
+    val selectedShift = selectedId?.let { id ->
+        shifts.itemSnapshotList.firstOrNull { it?.id == id }
+    }
 
-@Composable
-private fun HomeContent(
-    state: HomeState,
-    onIntent: (HomeIntent) -> Unit,
-) {
-    Column(
+    // На вузькому екрані системна «назад» закриває деталі й повертає до списку
+    BackHandler(enabled = !isTwoPane && selectedId != null) {
+        selectedId = null
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeContentPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         when {
-            state.isLoading -> CircularProgressIndicator()
-            state.loadFailed -> {
-                Text(
-                    text = stringResource(Res.string.home_load_error),
-                    style = MaterialTheme.typography.bodyLarge,
+            // Широкий екран (альбомна орієнтація, планшет): список і деталі поруч
+            isTwoPane -> Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                ShiftsListPane(
+                    state = state,
+                    shifts = shifts,
+                    listState = listState,
+                    selectedId = selectedId,
+                    onShiftClick = { selectedId = it.id },
+                    onRefresh = { shifts.refresh() },
+                    onIntent = viewModel::onIntent,
+                    modifier = Modifier.weight(0.42f),
                 )
-                Button(onClick = { onIntent(HomeIntent.Retry) }) {
-                    Text(stringResource(Res.string.home_retry))
-                }
+                ShiftDetailPane(
+                    shift = selectedShift,
+                    showBack = false,
+                    onBack = {},
+                    modifier = Modifier.weight(0.58f),
+                )
             }
-            state.user != null -> Text(
-                text = stringResource(Res.string.home_greeting, state.user.displayName),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-        }
 
-        Button(onClick = { onIntent(HomeIntent.SignOut) }) {
-            Text(stringResource(Res.string.home_sign_out))
-        }
-        OutlinedButton(onClick = { onIntent(HomeIntent.ResetOnboarding) }) {
-            Text(stringResource(Res.string.home_reset))
+            // Вузький екран, зміну вибрано: тільки деталі
+            selectedId != null -> ShiftDetailPane(
+                shift = selectedShift,
+                showBack = true,
+                onBack = { selectedId = null },
+            )
+
+            // Вузький екран, зміну не вибрано: тільки список
+            else -> ShiftsListPane(
+                state = state,
+                shifts = shifts,
+                listState = listState,
+                selectedId = null,
+                onShiftClick = { selectedId = it.id },
+                onRefresh = { shifts.refresh() },
+                onIntent = viewModel::onIntent,
+            )
         }
     }
 }
