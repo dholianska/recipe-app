@@ -29,7 +29,7 @@ class AppShiftsRepository(private val api: ShiftsApiService) : ShiftsRepository 
         }
 }
 
-private fun ShiftDto.toDomain() = Shift(
+internal fun ShiftDto.toDomain() = Shift(
     id = id,
     title = todo,
     isCompleted = completed,

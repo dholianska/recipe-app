@@ -83,6 +83,13 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.androidx.room3.testing)
         }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testRunner)
+            implementation(libs.androidx.testExt.junit)
+            implementation(libs.androidx.testCore)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.kotlin.test)
+        }
 
     }
 }

@@ -34,7 +34,7 @@ interface ShiftDao {
     fun observeIds(): Flow<List<Int>>
 
     @Transaction
-    @Query("SELECT * FROM shifts ORDER BY id")
+    @Query("SELECT * FROM shifts ORDER BY saved_at DESC")
     fun observeShiftsWithVolunteer(): Flow<List<ShiftWithVolunteer>>
 
     @Transaction
