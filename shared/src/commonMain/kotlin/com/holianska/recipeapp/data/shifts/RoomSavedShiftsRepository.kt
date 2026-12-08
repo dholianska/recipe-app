@@ -9,7 +9,10 @@ import com.holianska.recipeapp.domain.shifts.SavedShiftsRepository
 import com.holianska.recipeapp.domain.shifts.Shift
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
+import com.holianska.recipeapp.data.local.mapper.toVolunteerEntity
 
+@OptIn(kotlin.time.ExperimentalTime::class)
 class RoomSavedShiftsRepository(
     private val volunteerDao: VolunteerDao,
     private val shiftDao: ShiftDao,
@@ -29,6 +32,9 @@ class RoomSavedShiftsRepository(
             .map { list -> list.count { it.shifts.isNotEmpty() } }
 
     override suspend fun toggleSaved(shift: Shift) {
-        shiftDao.toggle(VolunteerEntity(id = shift.volunteerId), shift.toEntity())
+        shiftDao.toggle(
+            shift.toVolunteerEntity(),
+            shift.toEntity(savedAt = Clock.System.now().toEpochMilliseconds()),
+        )
     }
 }

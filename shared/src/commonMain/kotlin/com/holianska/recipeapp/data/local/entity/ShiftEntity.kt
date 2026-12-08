@@ -25,6 +25,7 @@ data class ShiftEntity(
     @PrimaryKey
     val id: Int,
 
+    @ColumnInfo(name = "name")
     val title: String,
 
     @ColumnInfo(name = "is_completed")
@@ -32,4 +33,7 @@ data class ShiftEntity(
 
     @ColumnInfo(name = "volunteer_id")
     val volunteerId: Int,
+
+    @ColumnInfo(name = "saved_at", defaultValue = "0")
+    val savedAt: Long = 0,
 )

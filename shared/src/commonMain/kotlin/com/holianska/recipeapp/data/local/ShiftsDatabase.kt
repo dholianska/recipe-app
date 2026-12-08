@@ -11,13 +11,18 @@ import com.holianska.recipeapp.data.local.entity.ShiftEntity
 import com.holianska.recipeapp.data.local.entity.VolunteerEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import androidx.room3.AutoMigration
 
 const val DATABASE_FILE_NAME = "volunteer_shifts.db"
 
 @Database(
     entities = [VolunteerEntity::class, ShiftEntity::class],
-    version = 1,
+    version = 4,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3, spec = Migration2To3::class),
+    ],
 )
 @ConstructedBy(ShiftsDatabaseConstructor::class)
 abstract class ShiftsDatabase : RoomDatabase() {
@@ -36,4 +41,5 @@ fun getRoomDatabase(builder: RoomDatabase.Builder<ShiftsDatabase>): ShiftsDataba
     builder
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
+        .addMigrations(MIGRATION_3_4) // автоміграції реєструвати не потрібно
         .build()
