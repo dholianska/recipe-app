@@ -35,12 +35,26 @@ import com.holianska.recipeapp.data.shifts.service.ShiftsApiService
 import com.holianska.recipeapp.data.shifts.AppShiftsRepository
 import com.holianska.recipeapp.domain.shifts.ShiftsRepository
 import com.holianska.recipeapp.domain.usecase.GetShiftsPageUseCase
+import com.holianska.recipeapp.data.local.ShiftsDatabase
+import com.holianska.recipeapp.data.local.getRoomDatabase
+import com.holianska.recipeapp.data.shifts.RoomSavedShiftsRepository
+import com.holianska.recipeapp.domain.shifts.SavedShiftsRepository
+import com.holianska.recipeapp.domain.usecase.ObserveSavedShiftIdsUseCase
+import com.holianska.recipeapp.domain.usecase.ObserveSavedShiftsUseCase
+import com.holianska.recipeapp.domain.usecase.ObserveSavedVolunteersCountUseCase
+import com.holianska.recipeapp.domain.usecase.ToggleSavedShiftUseCase
+import com.holianska.recipeapp.ui.saved.SavedShiftsViewModel
 
 val appModule = module {
     // Налаштування й онбординг
     single<Settings> { Settings() }
     single<OnboardingRepository> { OnboardingRepositoryImpl(get()) }
     single<ProfileRepository> { AppProfileRepository(get()) }
+
+    // База даних: один екземпляр на весь застосунок
+    single { getRoomDatabase(get()) }
+    single { get<ShiftsDatabase>().volunteerDao() }
+    single { get<ShiftsDatabase>().shiftDao() }
 
     // Мережа й безпечне сховище
     single<SecureStorage> { AppSecureStorage(get()) }
@@ -51,6 +65,7 @@ val appModule = module {
     single<AuthRepository> { AppAuthRepository(get(), get()) }
     single<ShiftsApiService> { AppShiftsApiService(get()) }
     single<ShiftsRepository> { AppShiftsRepository(get()) }
+    single<SavedShiftsRepository> { RoomSavedShiftsRepository(get(), get()) }
 
     // Use case
     factoryOf(::IsOnboardingCompletedUseCase)
@@ -62,10 +77,15 @@ val appModule = module {
     factoryOf(::LogoutUseCase)
     factoryOf(::GetCurrentUserUseCase)
     factoryOf(::GetShiftsPageUseCase)
+    factoryOf(::ObserveSavedShiftsUseCase)
+    factoryOf(::ObserveSavedShiftIdsUseCase)
+    factoryOf(::ObserveSavedVolunteersCountUseCase)
+    factoryOf(::ToggleSavedShiftUseCase)
 
     // ViewModel
     viewModelOf(::MainViewModel)
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::AuthViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::SavedShiftsViewModel)
 }

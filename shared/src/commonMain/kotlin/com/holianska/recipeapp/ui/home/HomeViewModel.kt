@@ -21,6 +21,10 @@ import com.holianska.recipeapp.domain.shifts.Shift
 import com.holianska.recipeapp.domain.usecase.GetShiftsPageUseCase
 import com.holianska.recipeapp.ui.home.paging.ShiftsPagingSource
 import kotlinx.coroutines.flow.Flow
+import com.holianska.recipeapp.domain.usecase.ObserveSavedShiftIdsUseCase
+import com.holianska.recipeapp.domain.usecase.ToggleSavedShiftUseCase
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 
 private const val SHIFTS_PAGE_SIZE = 10
 private const val SHIFTS_INITIAL_LOAD_SIZE = 20
@@ -29,6 +33,8 @@ class HomeViewModel(
     private val logout: LogoutUseCase,
     private val setOnboardingCompleted: SetOnboardingCompletedUseCase,
     private val getShiftsPage: GetShiftsPageUseCase,
+    observeSavedShiftIds: ObserveSavedShiftIdsUseCase,
+    private val toggleSavedShift: ToggleSavedShiftUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -45,6 +51,14 @@ class HomeViewModel(
         ),
         pagingSourceFactory = { ShiftsPagingSource(getShiftsPage) },
     ).flow.cachedIn(viewModelScope)
+
+    // id змін, які вже лежать у базі: за ними малюємо стан кнопки збереження
+    val savedIds: StateFlow<Set<Int>> = observeSavedShiftIds()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun onToggleSaved(shift: Shift) {
+        viewModelScope.launch { toggleSavedShift(shift) }
+    }
 
     init {
         loadUser()

@@ -38,6 +38,9 @@ import androidx.paging.compose.itemKey
 import com.holianska.recipeapp.domain.shifts.Shift
 import org.jetbrains.compose.resources.stringResource
 import recipeapp.shared.generated.resources.*
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun ShiftsListPane(
@@ -45,7 +48,9 @@ fun ShiftsListPane(
     shifts: LazyPagingItems<Shift>,
     listState: LazyListState,
     selectedId: Int?,
+    savedIds: Set<Int>,
     onShiftClick: (Shift) -> Unit,
+    onToggleSaved: (Shift) -> Unit,
     onRefresh: () -> Unit,
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -59,7 +64,9 @@ fun ShiftsListPane(
             shifts = shifts,
             listState = listState,
             selectedId = selectedId,
+            savedIds = savedIds,
             onShiftClick = onShiftClick,
+            onToggleSaved = onToggleSaved,
             onRefresh = onRefresh,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
@@ -75,11 +82,20 @@ private fun HomeHeader(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Row(
-            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 16.dp, end = 4.dp),
+            modifier = Modifier
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.secondaryContainer,
+                        ),
+                    ),
+                )
+                .padding(start = 20.dp, top = 16.dp, bottom = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
@@ -159,7 +175,9 @@ private fun ShiftsList(
     shifts: LazyPagingItems<Shift>,
     listState: LazyListState,
     selectedId: Int?,
+    savedIds: Set<Int>,
     onShiftClick: (Shift) -> Unit,
+    onToggleSaved: (Shift) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -216,6 +234,8 @@ private fun ShiftsList(
                             shift = shift,
                             selected = shift.id == selectedId,
                             onClick = { onShiftClick(shift) },
+                            isSaved = shift.id in savedIds,
+                            onToggleSaved = { onToggleSaved(shift) },
                         )
                     }
                 }

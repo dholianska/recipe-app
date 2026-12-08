@@ -51,4 +51,16 @@
     <string name="detail_volunteer">Волонтер</string>
     <string name="detail_status">Статус</string>
 
+    <string name="detail_progress">Прогрес</string>
+    <string name="detail_thanks">Дякуємо за вашу допомогу!</string>
+    <string name="detail_pending">Ця зміна ще попереду. Не пропустіть!</string>
+
+    <string name="tab_shifts">Зміни</string>
+    <string name="tab_saved">Збережені</string>
+    <string name="saved_title">Збережені зміни</string>
+    <string name="saved_empty">Поки нічого не збережено. Натисніть на серце біля зміни, щоб зберегти її.</string>
+    <string name="saved_volunteers">Волонтерів: %1$d</string>
+    <string name="shift_save">Зберегти зміну</string>
+    <string name="shift_unsave">Прибрати зі збережених</string>
+
 </resources>
